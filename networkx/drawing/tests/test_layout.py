@@ -483,6 +483,26 @@ class TestLayout:
         pos = nx.arf_layout(G, pos=pos)
         assert len(pos) == len(G)
 
+    def test_arf_layout_pos_key_order(self):
+        # Positions are matched to nodes by key, not by the order of `pos`.
+        G = nx.star_graph(5)
+        pos = nx.circular_layout(G)
+        reordered = dict(reversed(pos.items()))
+        npos = nx.arf_layout(G, pos=reordered, max_iter=0)
+        for node in G:
+            assert np.allclose(npos[node], pos[node])
+        a = nx.arf_layout(G, pos=pos, seed=1)
+        b = nx.arf_layout(G, pos=reordered, seed=1)
+        for node in G:
+            assert np.allclose(a[node], b[node])
+
+    def test_arf_layout_pos_input_unchanged(self):
+        G = nx.path_graph(4)
+        pos = {2: (0, 0), 3: (1, 0), "not in G": (5, 5)}
+        npos = nx.arf_layout(G, pos=pos, seed=1)
+        assert pos == {2: (0, 0), 3: (1, 0), "not in G": (5, 5)}
+        assert npos.keys() == set(G)
+
     def test_arf_layout_negative_a_check(self):
         """
         Checks input parameters correctly raises errors. For example,  `a` should be larger than 1

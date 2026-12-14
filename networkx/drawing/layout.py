@@ -1554,13 +1554,13 @@ def arf_layout(
         msg = "The parameter a should be larger than 1"
         raise ValueError(msg)
 
+    # Start from random positions in node order, then take the given positions.
+    # Building a new dict keeps the rows of `p` aligned with `K` and leaves the
+    # caller's `pos` unchanged.
     pos_tmp = nx.random_layout(G, seed=seed)
-    if pos is None:
-        pos = pos_tmp
-    else:
-        for node in G.nodes():
-            if node not in pos:
-                pos[node] = pos_tmp[node].copy()
+    if pos is not None:
+        pos_tmp.update((node, pos[node]) for node in G if node in pos)
+    pos = pos_tmp
 
     # Initialize spring constant matrix
     N = len(G)
@@ -1577,7 +1577,7 @@ def arf_layout(
             K[idx, jdx] = a
 
     # vectorize values
-    p = np.asarray(list(pos.values()))
+    p = np.asarray(list(pos.values()), dtype=float)
 
     # equation 10 in [1]
     rho = scaling * np.sqrt(N)
