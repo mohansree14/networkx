@@ -1704,8 +1704,8 @@ def forceatlas2_layout(
     if pos is None:
         pos = nx.random_layout(G, dim=dim, seed=seed)
         pos_arr = np.array(list(pos.values()))
-    elif len(pos) == len(G):
-        pos_arr = np.array([pos[node] for node in G])
+    elif all(node in pos for node in G):
+        pos_arr = np.array([pos[node] for node in G], dtype=float)
     else:
         # set random node pos within the initial pos values
         pos_init = np.array(list(pos.values()))
@@ -1715,7 +1715,7 @@ def forceatlas2_layout(
         pos_arr = min_pos + seed.rand(len(G), dim) * (max_pos - min_pos)
         for idx, node in enumerate(G):
             if node in pos:
-                pos_arr[idx] = pos[node].copy()
+                pos_arr[idx] = pos[node]
 
     mass = np.zeros(len(G))
     size = np.zeros(len(G))

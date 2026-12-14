@@ -196,6 +196,20 @@ class TestLayout:
         pos = {key: tuple(value) for key, value in pos.items()}
         npos = nx.forceatlas2_layout(self.Gi, pos=pos)
 
+    @pytest.mark.parametrize(
+        "pos",
+        (
+            {0: (0.0, 0.0), 1: (1.0, 1.0)},  # partial, tuples
+            {n: (n, 0) for n in range(5)},  # full, integer coordinates
+            {0: (0, 0), 1: (1, 0), 2: (2, 0), 3: (3, 0), 99: (1, 1)},  # 99 not in G
+        ),
+    )
+    def test_initial_pos_forceatlas2(self, pos):
+        G = nx.path_graph(5)
+        npos = nx.forceatlas2_layout(G, pos=pos, seed=1)
+        assert npos.keys() == set(G)
+        assert np.isfinite(list(npos.values())).all()
+
     def test_smoke_initial_pos_fruchterman_reingold(self):
         pos = nx.circular_layout(self.Gi)
         npos = nx.fruchterman_reingold_layout(self.Gi, pos=pos)
